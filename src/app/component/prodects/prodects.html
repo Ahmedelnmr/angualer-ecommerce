@@ -1,0 +1,90 @@
+<div class="container py-5">
+  <div class="row g-4">
+    <!-- Search -->
+    <input type="text" class="form-control" placeholder="Search by product name..."
+           [(ngModel)]="searchText">
+
+    <!-- Products -->
+    @for (item of filteredProducts; track item.productId ) {
+      <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6">
+        <div class="product-card" appBorder
+             [ngClass]="{'yellow-bg': item.productQuantity === 1}"
+             [ngStyle]="{'background-color': item.productQuantity === 1 ? 'yellow' : ''}">
+
+          <!-- Badges -->
+          @if(item.productQuantity === 0) {
+            <div class="badge-out">Out of Stock</div>
+          }
+          @if(item.productQuantity > 0 && item.productQuantity <= 5) {
+            <div class="badge-limited">
+              Only {{ item.productQuantity }} left!
+            </div>
+          }
+
+          <!-- Image -->
+          <div class="product-img-wrapper">
+            <img [src]="item.productImgUrl" class="product-img" [alt]="item.productName" loading="lazy" />
+            <div class="product-overlay">
+              <button class="btn-icon" title="Add to Wishlist">
+                <i class="bi bi-heart"></i>
+              </button>
+              <button class="btn-icon" title="Quick View">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Card Body -->
+          <div class="product-body">
+            <h3 class="product-title">
+              <a href="#" class="text-decoration-none">{{ item.productName }}</a>
+            </h3>
+
+            <div class="product-price">
+              <span class="price">{{ item.productPrice |currency :'Usd':'symbol':'1.2-2'}}</span>
+            </div>
+
+            <!-- Stock Status -->
+            <div class="stock-status mb-3">
+              @if(item.productQuantity === 0) {
+                <span class="text-danger fw-bold">Out of Stock</span>
+              }
+              @if(item.productQuantity > 0 && item.productQuantity <= 5) {
+                <span class="text-warning fw-bold">Limited Quantity</span>
+              }
+              @if(item.productQuantity > 5) {
+                <span class="text-success fw-bold">In Stock</span>
+              }
+
+            </div>
+            <p class="date">
+      <strong>{{ purchaseDate | date:'fullDate' }}</strong><br>
+      <strong>creditCard:{{ number | card }}</strong>
+  </p>
+
+            <!-- Buy Button -->
+            <button class="btn-add-cart w-100"
+                    (click)="buyProduct(item)"
+                    [disabled]="item.productQuantity === 0">
+              @if(item.productQuantity === 0) {
+                Out of Stock
+              } @else {
+                <i class="bi bi-cart-plus me-2"></i>
+                Add to Cart
+              }
+            </button>
+          </div>
+
+        </div>
+      </div>
+    }
+
+    <!-- Empty State -->
+    @if(filteredProducts.length === 0) {
+      <div class="col-12 text-center py-5">
+        <i class="bi bi-basket2 display-1 text-muted opacity-50"></i>
+        <h3 class="mt-4 text-muted">No products available</h3>
+      </div>
+    }
+  </div>
+</div>
